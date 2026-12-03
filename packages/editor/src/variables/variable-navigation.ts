@@ -109,6 +109,13 @@ function $placeCaretAfterTrailingVariable(
   if (!$isElementNode(container) || lastChild === null || lastChild.is(container)) {
     return;
   }
+  // Lexical dispatches selection changes inside the update that sets the
+  // selection, before the DOM caret follows. Only a selection that Lexical read
+  // from this DOM caret may be corrected; a caret placed elsewhere stays.
+  const selectionNode = selection.anchor.getNode();
+  if (!selectionNode.is(container) && !container.isParentOf(selectionNode)) {
+    return;
+  }
   const variable = $descendToEdge(lastChild, 'previous');
   const parent = variable?.getParent();
   if ($isVariableNode(variable) && $isElementNode(parent)) {
